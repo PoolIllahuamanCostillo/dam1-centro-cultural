@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda cultural</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: Inter, Arial, sans-serif; background: #121218; color: #f7f4ed; }
+        header { padding: 34px 7vw 24px; background: linear-gradient(120deg,#662d91,#e94e77); }
+        header h1 { margin: 0; font-size: 42px; letter-spacing: -1px; }
+        header p { margin: 8px 0 0; color: #f8dbea; }
+        main { width: min(1120px, 90vw); margin: 30px auto 70px; }
+        .barra { display: flex; justify-content: space-between; gap: 20px; align-items: end; margin-bottom: 25px; }
+        .filtros { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; background: #20202a; padding: 18px; border-radius: 16px; }
+        label { display: grid; gap: 6px; font-size: 13px; color: #c9c3d5; }
+        input, select { background: #111118; color: white; border: 1px solid #494454; border-radius: 9px; padding: 10px 12px; }
+        button, .boton { border: 0; border-radius: 10px; padding: 11px 16px; text-decoration: none; cursor: pointer; font-weight: 700; }
+        .primario { background: #f5c542; color: #241b00; }
+        .secundario { background: #393344; color: white; }
+        .agenda { display: grid; gap: 14px; }
+        .reserva { display: grid; grid-template-columns: 120px 1fr auto; gap: 20px; align-items: center; background: #20202a; border-left: 5px solid #e94e77; border-radius: 14px; padding: 20px; }
+        .fecha { text-align: center; border-right: 1px solid #403b49; padding-right: 18px; }
+        .fecha strong { display: block; font-size: 25px; color: #f5c542; }
+        .contenido h2 { margin: 0 0 8px; font-size: 20px; }
+        .meta { color: #bbb4c7; margin: 4px 0; }
+        .estado { display: inline-block; margin-top: 8px; border-radius: 999px; padding: 5px 10px; background: #393344; font-size: 12px; font-weight: 800; }
+        .acciones { display: flex; gap: 7px; flex-wrap: wrap; justify-content: end; }
+        .acciones form { margin: 0; }
+        .mini { font-size: 12px; padding: 8px 10px; }
+        .confirmar { background: #55d6a7; color: #07281c; }
+        .cancelar { background: #ff6b6b; color: #2f0505; }
+        .vacio { background: #20202a; padding: 35px; border-radius: 14px; text-align: center; color: #bbb4c7; }
+        .mensaje { padding: 13px 16px; border-radius: 10px; margin-bottom: 18px; background: #46364d; }
+        @media(max-width:760px){ .barra,.reserva{display:block}.barra>.boton{display:inline-block;margin-top:14px}.fecha{text-align:left;border:0;padding:0;margin-bottom:12px}.acciones{justify-content:start;margin-top:14px} }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Agenda viva</h1>
+    <p>Reservas de espacios del Centro Cultural Horizonte</p>
+</header>
+<main>
+    <div class="mensaje" th:if="${mensaje}" th:text="${mensaje}">Operación realizada correctamente.</div>
+
+    <div class="barra">
+        <form class="filtros" th:action="@{/reservas}" method="get">
+            <label>Estado
+                <select name="estado">
+                    <option value="">Todos</option>
+                    <option value="PENDIENTE" th:selected="${estado == 'PENDIENTE'}">Pendiente</option>
+                    <option value="CONFIRMADA" th:selected="${estado == 'CONFIRMADA'}">Confirmada</option>
+                    <option value="CANCELADA" th:selected="${estado == 'CANCELADA'}">Cancelada</option>
+                </select>
+            </label>
+            <label>Fecha
+                <input type="date" name="fecha" th:value="${fecha}">
+            </label>
+            <button class="primario" type="submit">Aplicar</button>
+            <a class="boton secundario" th:href="@{/reservas}">Limpiar</a>
+        </form>
+        <a class="boton primario" th:href="@{/reservas/nueva}">+ Crear reserva</a>
+    </div>
+
+    <section class="agenda" th:if="${reservas != null and !reservas.isEmpty()}">
+        <article class="reserva" th:each="reserva : ${reservas}">
+            <div class="fecha">
+                <strong th:text="${reserva.fecha}">20 JUN</strong>
+                <span th:text="${reserva.horaInicio + ' — ' + reserva.horaFin}">18:00 — 20:00</span>
+            </div>
+            <div class="contenido">
+                <h2 th:text="${reserva.titulo}">Proyección de cortometrajes</h2>
+                <p class="meta">📍 <span th:text="${reserva.espacio.nombre}">Auditorio Aurora</span></p>
+                <p class="meta">✦ <span th:text="${reserva.actividad.nombre}">Cine de barrio</span> · <span th:text="${reserva.asistentesPrevistos}">120</span> asistentes</p>
+                <span class="estado" th:text="${reserva.estado}">CONFIRMADA</span>
+            </div>
+            <div class="acciones">
+                <a class="boton secundario mini" th:href="@{/reservas/{id}(id=${reserva.id})}">Ver</a>
+                <form th:if="${reserva.estado == 'PENDIENTE'}" th:action="@{/reservas/{id}/confirmar(id=${reserva.id})}" method="post">
+                    <button class="confirmar mini" type="submit">Confirmar</button>
+                </form>
+                <form th:if="${reserva.estado != 'CANCELADA'}" th:action="@{/reservas/{id}/cancelar(id=${reserva.id})}" method="post">
+                    <button class="cancelar mini" type="submit">Cancelar</button>
+                </form>
+            </div>
+        </article>
+    </section>
+    <div class="vacio" th:if="${reservas == null or reservas.isEmpty()}">No hay reservas que coincidan con los filtros.</div>
+</main>
+</body>
+</html>

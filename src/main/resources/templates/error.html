@@ -1,0 +1,6 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>No se pudo completar</title>
+<style>body{margin:0;background:#ffe7dc;font-family:Arial,sans-serif;color:#3c1d17;display:grid;place-items:center;min-height:100vh}.tarjeta{width:min(620px,86vw);background:#fff;padding:45px;border-radius:28px;box-shadow:12px 12px 0 #ef8354}.codigo{font-size:82px;font-weight:900;color:#ef8354;margin:0}.boton{display:inline-block;margin-top:20px;background:#3c1d17;color:#fff;text-decoration:none;padding:12px 17px;border-radius:8px}</style></head>
+<body><main class="tarjeta"><p class="codigo">!</p><h1>No hemos podido completar la operación</h1><p th:text="${mensaje ?: 'Revisa los datos o vuelve a la agenda.'}">Revisa los datos.</p><a class="boton" th:href="@{/reservas}">Volver a la agenda</a></main></body>
+</html>

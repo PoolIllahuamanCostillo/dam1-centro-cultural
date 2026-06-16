@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Nueva reserva</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#e8f2ef;color:#16352d}.envoltorio{display:grid;grid-template-columns:38% 62%;min-height:100vh}.lateral{background:#147d64;color:#fff;padding:70px 55px;display:flex;flex-direction:column;justify-content:space-between}.lateral h1{font-size:50px;line-height:1;margin:0}.lateral p{line-height:1.7;color:#d6fff3}.numero{font-size:120px;font-weight:900;color:#ffffff20}.formulario{padding:55px 8vw;background:#fff;border-radius:40px 0 0 40px}.formulario h2{font-size:32px;margin-top:0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.campo{display:grid;gap:7px}.campo.ancho{grid-column:1/-1}label{font-weight:bold;font-size:13px}input,select,textarea{width:100%;padding:13px;border:1px solid #aac8bf;border-radius:8px;background:#f8fcfb;font:inherit}textarea{min-height:110px;resize:vertical}.error{color:#b3261e;font-size:12px}.acciones{display:flex;gap:12px;margin-top:28px}.boton,button{border:0;border-radius:8px;padding:13px 19px;text-decoration:none;font-weight:bold;cursor:pointer}.guardar{background:#147d64;color:#fff}.volver{background:#dce9e5;color:#16352d}@media(max-width:800px){.envoltorio{display:block}.lateral{padding:35px}.numero{display:none}.formulario{border-radius:28px 28px 0 0;padding:35px 7vw}.grid{grid-template-columns:1fr}.campo.ancho{grid-column:auto}}
+</style>
+</head>
+<body>
+<div class="envoltorio">
+<aside class="lateral"><div><h1>Reserva<br>un espacio</h1><p>Completa los datos de la actividad. La solicitud quedará pendiente hasta comprobar la disponibilidad.</p></div><div class="numero">01</div></aside>
+<main class="formulario">
+<h2>Nueva reserva</h2>
+<form th:action="@{/reservas}" th:object="${reserva}" method="post">
+<div class="grid">
+  <div class="campo ancho"><label for="titulo">Título de la reserva</label><input id="titulo" th:field="*{titulo}" placeholder="Ej. Taller de fotografía nocturna"><span class="error" th:if="${#fields.hasErrors('titulo')}" th:errors="*{titulo}">Error</span></div>
+  <div class="campo"><label for="actividadId">Actividad</label><select id="actividadId" th:field="*{actividadId}"><option value="">Selecciona una actividad</option><option th:each="actividad : ${actividades}" th:value="${actividad.id}" th:text="${actividad.nombre}">Actividad</option>
+  </select><span class="error" th:if="${#fields.hasErrors('actividadId')}" th:errors="*{actividadId}">Error en actividad</span>
+  </div>
+  <div class="campo"><label for="espacioId">Espacio disponible</label><select id="espacioId" th:field="*{espacioId}"><option value="">Selecciona un espacio</option><option th:each="espacio : ${espacios}" th:value="${espacio.id}" th:text="${espacio.nombre + ' · aforo ' + espacio.aforo}">Espacio</option></select>
+    <span class="error" th:if="${#fields.hasErrors('espacioId')}" th:errors="*{espacioId}">Error en el espacio</span>
+  </div>
+  <div class="campo"><label for="fecha">Fecha</label>
+    <input id="fecha" type="date" th:field="*{fecha}">
+    <span class="error" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}">Error en la fecha</span>
+  </div>
+  <div class="campo"><label for="asistentesPrevistos">Asistentes previstos</label><input id="asistentesPrevistos" type="number" min="1" th:field="*{asistentesPrevistos}">
+  </div>
+  <div class="campo"><label for="horaInicio">Hora de inicio</label>
+    <input id="horaInicio" type="time" th:field="*{horaInicio}">
+    <span class="error" th:if="${#fields.hasErrors('horaInicio')}" th:errors="*{horaInicio}">Error en hora inicio</span>
+  </div>
+  <div class="campo"><label for="horaFin">Hora de finalización</label>
+    <input id="horaFin" type="time" th:field="*{horaFin}">
+    <span class="error" th:if="${#fields.hasErrors('horaFin')}" th:errors="*{horaFin}">Error en hora fin</span>
+  </div>
+  <div class="campo ancho"><label for="observaciones">Observaciones</label><textarea id="observaciones" th:field="*{observaciones}" placeholder="Necesidades técnicas, acceso, montaje..."></textarea></div>
+</div>
+<div class="error" th:if="${errorGeneral}" th:text="${errorGeneral}">No se ha podido guardar.</div>
+<div class="acciones"><button class="guardar" type="submit">Guardar solicitud</button><a class="boton volver" th:href="@{/reservas}">Cancelar</a></div>
+</form>
+</main>
+</div>
+</body>
+</html>

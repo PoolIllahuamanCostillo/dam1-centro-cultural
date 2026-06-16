@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Detalle de reserva</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1eee6;color:#222;font-family:Georgia,serif}.cabecera{min-height:260px;padding:60px 9vw;background:#213547;color:#fff;position:relative}.cabecera:after{content:"";position:absolute;right:8vw;top:35px;width:150px;height:150px;border:18px solid #ef8354;border-radius:50%}.cabecera h1{font-size:48px;max-width:700px;margin:0 0 16px}.estado{font-family:Arial,sans-serif;background:#ef8354;padding:7px 12px;border-radius:30px;font-size:12px;font-weight:bold}.panel{width:min(940px,88vw);margin:-50px auto 70px;position:relative;background:#fff;padding:34px;box-shadow:0 20px 45px #0002}.rejilla{display:grid;grid-template-columns:1fr 1fr;gap:30px}.bloque{border-top:4px solid #213547;padding-top:18px}.bloque h2{font-size:18px;text-transform:uppercase;letter-spacing:2px;color:#64717c}.dato{margin:17px 0}.dato small{display:block;font-family:Arial,sans-serif;color:#777;margin-bottom:5px}.dato strong{font-size:19px}.observaciones{margin-top:28px;background:#f7f3ea;padding:22px;border-left:5px solid #ef8354}.acciones{display:flex;gap:10px;margin-top:30px;flex-wrap:wrap}.boton,button{font-family:Arial,sans-serif;border:0;padding:11px 16px;text-decoration:none;font-weight:bold;cursor:pointer}.volver{background:#213547;color:#fff}.confirmar{background:#2f9c74;color:#fff}.cancelar{background:#c94c4c;color:#fff}@media(max-width:700px){.rejilla{grid-template-columns:1fr}.cabecera h1{font-size:35px}.cabecera:after{display:none}}
+</style>
+</head>
+<body>
+<section class="cabecera">
+  <span class="estado" th:text="${reserva.estado}">PENDIENTE</span>
+  <h1 th:text="${reserva.titulo}">Encuentro con autora invitada</h1>
+  <p>Ficha completa de ocupación del espacio</p>
+</section>
+<main class="panel" th:if="${reserva != null}">
+  <div class="rejilla">
+    <section class="bloque"><h2>Cuándo y dónde</h2>
+      <div class="dato"><small>Fecha</small><strong th:text="${reserva.fecha}">20/06/2026</strong></div>
+      <div class="dato"><small>Horario</small><strong th:text="${reserva.horaInicio + ' - ' + reserva.horaFin}">11:00 - 12:30</strong></div>
+      <div class="dato"><small>Espacio</small><strong th:text="${reserva.espacio.nombre}">Sala Nube</strong><div th:text="${reserva.espacio.ubicacion}">Primera planta</div></div>
+      <div class="dato"><small>Aforo / asistentes previstos</small><strong><span th:text="${reserva.asistentesPrevistos}">30</span> / <span th:text="${reserva.espacio.aforo}">35</span></strong></div>
+    </section>
+    <section class="bloque"><h2>Actividad</h2>
+      <div class="dato"><small>Nombre</small><strong th:text="${reserva.actividad.nombre}">Club de lectura</strong></div>
+      <div class="dato"><small>Categoría</small><strong th:text="${reserva.actividad.categoria}">LECTURA</strong></div>
+      <div class="dato"><small>Responsable</small><strong th:text="${reserva.actividad.responsable}">Marta Sanz</strong></div>
+      <div class="dato"><small>Contacto</small><strong th:text="${reserva.actividad.emailContacto}">marta@centrocultural.es</strong></div>
+    </section>
+  </div>
+  <div class="observaciones"><strong>Observaciones</strong><p th:text="${reserva.observaciones ?: 'Sin observaciones.'}">Sin observaciones.</p></div>
+  <div class="acciones">
+    <a class="boton volver" th:href="@{/reservas}">Volver a la agenda</a>
+    <form th:if="${reserva.estado == 'PENDIENTE'}" th:action="@{/reservas/{id}/confirmar(id=${reserva.id})}" method="post"><button class="confirmar">Confirmar reserva</button></form>
+    <form th:if="${reserva.estado != 'CANCELADA'}" th:action="@{/reservas/{id}/cancelar(id=${reserva.id})}" method="post"><button class="cancelar">Cancelar reserva</button></form>
+  </div>
+</main>
+</body>
+</html>
